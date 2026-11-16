@@ -123,13 +123,13 @@ const opcionesCausasPerdida = [
 ];
 
   async function llenarEstudiante() {
-      // Llenar datos
-      setCorreo(user.email || 'Correo no encontrado');
-      setSede(user.sede || 'Sede no encontrada');
-      setEstudianteId(est.id);
-      setNombre(user.nombre);
-      setCarnet(est.carnet);
-      setTelefono(user.telefono);
+    // Llenar datos
+    setCorreo(user.email || 'Correo no encontrado');
+    setSede(user.sede || 'Sede no encontrada');
+    setEstudianteId(est.estudiante_id);
+    setNombre(user.nombre);
+    setCarnet(est.carnet);
+    setTelefono(user.telefono);
   }
 
   /**
@@ -432,7 +432,6 @@ const opcionesCausasPerdida = [
         <p>¿Está seguro que desea enviar el anteproyecto?</p>
       </Modal>
 
-      {/* <form className={styles.form} onSubmit={insertarAnteproyecto}> */}
       <form className={styles.form} onSubmit={handleModal}>
         <h2>Datos del estudiante</h2>
 
