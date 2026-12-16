@@ -2,6 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import Select from 'react-select';
 import { fetchCategorias } from '../../controller/Categoria';
 import { fetchTiposProyectos } from '../../controller/TipoProyecto';
+import { actividades, provincias, obtenerCantones,
+         obtenerDistritos, validarFormulario, consultarEmpresas, insertarEmpresa } from '../../controller/FormularioEstudianteController.js';
 import { useNavigate } from 'react-router-dom';
 import styles from '../styles/FormularioEstudiante.module.css';
 import { AiOutlineInfoCircle } from 'react-icons/ai';
@@ -36,7 +38,7 @@ const EstudianteForm = () => {
   const [nombreEmpresa, setNombreEmpresa] = useState('');
   const [sending, setSending] = useState(false)
   const [otra, setOtra] = useState('');
-  const [actividadEmpresa, setActividadEmpresa] = useState('');
+  const [actividadEmpresa, setActividadEmpresa] = useState(null);
   const [activity, setActivity] = useState('');
   const [distritoEmpresa, setDistritoEmpresa] = useState('');
   const [cantonEmpresa, setCantonEmpresa] = useState('');
@@ -59,7 +61,6 @@ const EstudianteForm = () => {
   const [selectedTipoProyecto, setSelectedTipoProyecto] = useState(null);
   const [selectedCategoria, setSelectedCategoria] = useState(null);
   const [categorias, setCategorias] = useState([]);
-  const telRegex = /^(\+?506\s?)?[2-9]\d{7}$/;
 
   const navigate = useNavigate();
   const [infoVisible, setInfoVisible] = useState({});
@@ -76,7 +77,7 @@ const EstudianteForm = () => {
         value: categoria.categoria_id,
         label: categoria.nombre
       }));
-      setCategorias([{value: '', label: "-- Asigna una categoria --"}, ...options]);
+      setCategorias([...options]);
     }).catch(console.error);
   }, []);
 
@@ -87,7 +88,7 @@ const EstudianteForm = () => {
         value: TIPO.nombre,
         label: TIPO.nombre
       }));
-      setTiposProyectos([{value: '', label: "-- Asigna un tipo de proyecto --"}, ...options]);
+      setTiposProyectos([...options]);
     }).catch(console.error);
   }, []);
 
@@ -132,32 +133,6 @@ const opcionesCausasPerdida = [
     setTelefono(user.telefono);
   }
 
-  /**
-   * Inserta el anteproyecto en la tabla "Anteproyecto".
-   * Usamos 'estudiante_id: estudianteId' como FK.
-   */
-  async function insertarEmpresa(){
-    try{
-      const { data, error } = await supabase
-        .from('Empresa')
-        .insert({
-          nombre: nombreEmpresa,
-          tipo: tipoEmpresa,
-          provincia: provinciaEmpresa,
-          canton: cantonEmpresa,
-          distrito: distritoEmpresa,
-          actividad: actividadEmpresa
-        })
-        .select();
-        if (error){
-          throw error;
-        }
-    } catch(err){
-      console.error('Error con los datos de empresa', err);
-      toast.error('Error al agregar la empresa');
-    }
-  }
-
   async function insertarContacto(nombreContact, dept, mail, phone, empresaID){
     try{
       const { data, error } = await supabase
@@ -194,27 +169,7 @@ const opcionesCausasPerdida = [
     } catch(err){
       console.error('Error con datos de anteproyecto', err);
       toast.error('Error al agregar los datos del anteproyecto');
-    }
-  }
-
-  async function consultarEmpresas(){
-    try{
-      const { data, error } = await supabase
-        .from('Empresa')
-        .select(`
-          id,
-          nombre
-        `)
-        .eq('nombre', nombreEmpresa)
-      if(data.length === 0){
-        return "empty";
-      }
-      else{
-        return data[0].id;
-      }
-    } catch(err){
-      console.error('Error al buscar empresas', err);
-      toast.error('Error al consultar la empresa');
+      throw err;
     }
   }
 
@@ -239,52 +194,29 @@ const opcionesCausasPerdida = [
     }
   }
 
-  async function existenAnteproyectos(){
-    const { data, error } = await supabase
-      .from('Anteproyecto')
-      .select('id')
-      .eq('estudiante_id', est.estudiante_id)
-      .eq('semestre', semestrePropuesto.value)
-      .eq('año', anioPropuesto.value)
-      .limit(1);
-
-    if (error) throw error;
-    return data.length > 0;
-  }
-
   async function handleModal (e) {
     e.preventDefault();
     modalConf.open();
   }
 
   async function insertarAnteproyecto() {
-    if(actividadEmpresa === "Otras" && (activity === '' || activity === 'Otras')){
-      toast.info("Debe ingresar la actividad de la empresa");
-      return;
-    }
-    if (!telRegex.test(telefonoContacto)) {
-      toast.info(
-        "El número de teléfono del asesor industrial no cumple con un formato válido. Debe ser 8 dígitos, con o sin prefijo +506."
-      );
-      return;
-    } 
-    if (!telRegex.test(telefonoHR)) {
-      toast.info(
-        "El número de teléfono del contacto RRHH no cumple con un formato válido. Debe ser 8 dígitos, con o sin prefijo +506."
-      );
-      return;
-    }
-    if ((nombreDepartamento || '').length > 40) {
-      toast.info("El nombre del departamento no puede exceder 40 caracteres.");
-      return;
-    }
-    if (await existenAnteproyectos()) {
-      toast.info("No puede ingresar más de un anteproyecto para el mismo semestre.");
-      return;
-    }
+    if (sending) return;
     setSending(true)
     try {
-      const empresaCount = await consultarEmpresas();
+      if (!est?.estudiante_id) {
+        throw new Error('No hay un estudiante asociado a la sesión.');
+      }
+      const result = await validarFormulario(est.estudiante_id, nombreEmpresa, actividadEmpresa, activity, provinciaEmpresa,
+                                cantonEmpresa, distritoEmpresa, nombreAsesor, puestoAsesor, telefonoContacto,
+                                correoContacto, nombreHR, telefonoHR, correoHR, contexto, justificacion, sintomas,
+                                impacto, nombreDepartamento, situacionLaboral, selectedTipoProyecto, selectedCategoria,
+                                anioPropuesto, semestrePropuesto);
+      // Verificamos la validacion
+      if (result !== true) {
+        toast.info(result);
+        return;
+      }
+      const empresaCount = await consultarEmpresas(nombreEmpresa);
       const contactoCount = await consultarContactos(nombreAsesor);
       const rhCount = await consultarContactos(nombreHR);
 
@@ -301,9 +233,15 @@ const opcionesCausasPerdida = [
       //---
 
       if(empresaCount === "empty"){
-        await insertarEmpresa();
+        const empresaInsertada = await insertarEmpresa(nombreEmpresa, tipoEmpresa, provinciaEmpresa, cantonEmpresa, distritoEmpresa, actividadEmpresa, activity);
+        if (empresaInsertada !== true) {
+          throw new Error('No se pudo insertar la empresa.');
+        }
       }
-      const empresID = await consultarEmpresas();
+      const empresID = await consultarEmpresas(nombreEmpresa);
+      if (empresID === "empty" || !empresID) {
+        throw new Error('No se pudo resolver la empresa para el anteproyecto.');
+      }
       if(contactoCount === "empty"){
         await insertarContacto(nombreAsesor, puestoAsesor, correoContacto, telefonoContacto, empresID);
       }
@@ -312,6 +250,9 @@ const opcionesCausasPerdida = [
         await insertarContacto(nombreHR, 'Recursos Humanos', correoHR, telefonoHR, empresID);
       }
       const rrhhID = await consultarContactos(nombreHR);
+      if (contactID === "empty" || !contactID || rrhhID === "empty" || !rrhhID) {
+        throw new Error('No se pudieron resolver los contactos del anteproyecto.');
+      }
       // Insertar en la tabla "Anteproyecto"
       const { data, error } = await supabase
         .from('Anteproyecto')
@@ -337,16 +278,21 @@ const opcionesCausasPerdida = [
         throw error;
       }
       else{
-        insertarAnteContact(data[0].id, contactID, rrhhID);
+        const anteproyectoId = data?.[0]?.id;
+        if (!anteproyectoId) {
+          throw new Error('El anteproyecto se guardó pero no se pudo obtener su id.');
+        }
+        await insertarAnteContact(anteproyectoId, contactID, rrhhID);
       }
 
       if (haPerdido && historialReprobacion.length > 0) {
         
         // Mapeamos el array de estado a lo que la BD espera
+        const semestreHistorial = { '1': 'I', '2': 'II', I: 'I', II: 'II' };
         const historialData = historialReprobacion.map(entry => ({
           estudiante_id: estudianteId,
           causa: entry.causa.value,
-          semestre: entry.semestre.value,
+          semestre: semestreHistorial[entry.semestre.value],
           anio: parseInt(entry.anio, 10),
           detalle: `Añadido durante creación de anteproyecto`
         }));
@@ -364,14 +310,14 @@ const opcionesCausasPerdida = [
       }
 
       toast.success('Anteproyecto guardado exitosamente');
-      setSending(false)
       modalConf.close();
       navigate('/anteproyectosEstudiante');
     } catch (err) {
       console.error('Error al insertar anteproyecto:', err);
       toast.error('Error al insertar anteproyecto');
+    } finally {
+      setSending(false)
     }
-    setSending(false)
   }
 
   /**
@@ -405,11 +351,11 @@ const opcionesCausasPerdida = [
   };
 
   
-  const handleActividadChange = (e) => {
-    setActividadEmpresa(e.target.value);
-    setActivity(e.target.value);
+  const handleActividadChange = (selected) => {
+    setActividadEmpresa(selected);
+    setActivity(selected?.value === "Otra..." ? "" : selected?.value || "");
   };
-
+ 
   const handleOtroChange = (e) => {
     setActivity(e.target.value);
   };
@@ -422,25 +368,44 @@ const opcionesCausasPerdida = [
     setInfoVisible((prev) => ({ ...prev, [field]: !prev[field] }));
   };
 
+  // Manejar cambio de provincia.
+  const handleProvincia = (selected) => {
+    setProvinciaEmpresa(selected);
+    setCantonEmpresa('');
+    setDistritoEmpresa('');
+  };
+
+  // Manejar cambio de cantón.
+  const handleCanton = (selected) => {
+    setCantonEmpresa(selected);
+    setDistritoEmpresa('');
+  };
+
+  // Manejar cambio de distrito.
+  const handleDistrito = (selected) => {
+    setDistritoEmpresa(selected);
+  };
+
   return (
     <div>
       <header className={styles.header_estudiante}>
         <h1>Crear anteproyecto</h1>
       </header>
 
-      <Modal modalRef={modalConf} title={<h5>Crear Anteproyecto</h5>} onAccept={() => {insertarAnteproyecto(); modalConf.close()} }>
+      <Modal modalRef={modalConf} title={<h5>Crear Anteproyecto</h5>} onAccept={insertarAnteproyecto}>
         <p>¿Está seguro que desea enviar el anteproyecto?</p>
       </Modal>
 
       <form className={styles.form} onSubmit={handleModal}>
         <h2>Datos del estudiante</h2>
 
-        <div className={styles.formGroup}>
+        <div className={styles.formGroup} style={{ cursor: 'not-allowed' }}>
           <label>1. Nombre del estudiante: *</label>
           <input
             type="text"
             value={nombre}
             readOnly
+            disabled={true}
           />
         </div>
 
@@ -450,6 +415,7 @@ const opcionesCausasPerdida = [
             type="text"
             value={carnet}
             readOnly
+            disabled={true}
           />
         </div>
 
@@ -459,6 +425,7 @@ const opcionesCausasPerdida = [
             type="text"
             value={telefono}
             readOnly
+            disabled={true}
           />
         </div>
 
@@ -468,6 +435,7 @@ const opcionesCausasPerdida = [
             type="email"
             value={correo}
             readOnly
+            disabled={true}
           />
         </div>
 
@@ -477,6 +445,7 @@ const opcionesCausasPerdida = [
             type="text"
             value={sede}
             readOnly
+            disabled={true}
           />
         </div>
 
@@ -568,106 +537,20 @@ const opcionesCausasPerdida = [
         </div>
 
         <div className={styles.formGroup}>
-          <label>8. Actividad de la empresa: *</label>
           <div>
-            <label>
-              <input
-                type="radio"
-                name="actividadEmpresa"
-                value="Retail"
-                onChange={handleActividadChange}
-                required
-              />
-              Retail
-            </label>
-          </div>
-          <div>
-            <label>
-              <input
-                type="radio"
-                name="actividadEmpresa"
-                value="Servicio financiero"
-                onChange={handleActividadChange}
-                required
-              />
-              Servicio financiero
-            </label>
-          </div>
-          <div>
-            <label>
-              <input
-                type="radio"
-                name="actividadEmpresa"
-                value="Servicios del estado"
-                onChange={handleActividadChange}
-                required
-              />
-              Servicios del Estado
-            </label>
-          </div>
-          <div>
-            <label>
-              <input
-                type="radio"
-                name="actividadEmpresa"
-                value="Manufactura de alimentos"
-                onChange={handleActividadChange}
-                required
-              />
-              Manufactura de alimentos
-            </label>
-          </div>
-          <div>
-            <label>
-              <input
-                type="radio"
-                name="actividadEmpresa"
-                value="Manufactura médica"
-                onChange={handleActividadChange}
-                required
-              />
-              Manufactura médica
-            </label>
-          </div>
-          <div>
-            <label>
-              <input
-                type="radio"
-                name="actividadEmpresa"
-                value="Manufactura Comercial"
-                onChange={handleActividadChange}
-                required
-              />
-              Manufactura comercial
-            </label>
-          </div>
-          <div>
-            <label>
-              <input
-                type="radio"
-                name="actividadEmpresa"
-                value="Manufactura electrónica"
-                onChange={handleActividadChange}
-                required
-              />
-              Manufactura electrónica
-            </label>
-          </div>
-          <div>
-            <label>
-              <input
-                type="radio"
-                name="actividadEmpresa"
-                value="Otras"
-                onChange={handleActividadChange}
-                required
-              />
-              Otras...
-            </label>
+            <label>8. Actividad de la empresa: *</label>
+            <Select
+              options={actividades}
+              value={actividadEmpresa}
+              onChange={handleActividadChange}
+              placeholder="Seleccione alguna actividad"
+              className="mt-2"
+              required
+            />
           </div>
         </div>
 
-        {(actividadEmpresa === "Otras") && (
+        {actividadEmpresa?.value === "Otra..." && (
           <div className={styles.formGroup}>
             <label>Ingrese la actividad: *</label>
             <input
@@ -680,110 +563,49 @@ const opcionesCausasPerdida = [
         )}
 
         <div className={styles.formGroup}>
-          <label>9. Ubicación de la empresa (Distrito): *</label>
-          <input
-            type="text"
-            value={distritoEmpresa}
-            onChange={(e) => setDistritoEmpresa(e.target.value)}
-            required
-          />
+          <div>
+            {/* Provincia */}
+            <label>9. Ubicación de la empresa (Provincia): *</label>
+            <Select
+              options={provincias}
+              value={provinciaEmpresa}
+              onChange={handleProvincia}
+              placeholder="Seleccione una provincia"
+              className="mt-2"
+              required
+            />
+          </div>
         </div>
 
         <div className={styles.formGroup}>
-          <label>10. Ubicación de la empresa (Cantón): *</label>
-          <input
-            type="text"
-            value={cantonEmpresa}
-            onChange={(e) => setCantonEmpresa(e.target.value)}
-            required
-          />
+          <div>
+            {/* Cantón */}
+            <label>10. Ubicación de la empresa (Cantón): *</label>
+            <Select
+              options={obtenerCantones(provinciaEmpresa)}
+              value={cantonEmpresa}
+              onChange={handleCanton}
+              isDisabled={!provinciaEmpresa}
+              placeholder="Seleccione un cantón"
+              className="mt-2"
+              required
+            />
+          </div>
         </div>
 
         <div className={styles.formGroup}>
-          <label>11. Ubicación de la empresa (Provincia): *</label>
           <div>
-            <label>
-              <input
-                type="radio"
-                name="provinciaEmpresa"
-                value="Heredia"
-                onChange={(e) => setProvinciaEmpresa(e.target.value)}
-                required
-              />
-              Heredia
-            </label>
-          </div>
-          <div>
-            <label>
-              <input
-                type="radio"
-                name="provinciaEmpresa"
-                value="Alajuela"
-                onChange={(e) => setProvinciaEmpresa(e.target.value)}
-                required
-              />
-              Alajuela
-            </label>
-          </div>
-          <div>
-            <label>
-              <input
-                type="radio"
-                name="provinciaEmpresa"
-                value="Cartago"
-                onChange={(e) => setProvinciaEmpresa(e.target.value)}
-                required
-              />
-              Cartago
-            </label>
-          </div>
-          <div>
-            <label>
-              <input
-                type="radio"
-                name="provinciaEmpresa"
-                value="San José"
-                onChange={(e) => setProvinciaEmpresa(e.target.value)}
-                required
-              />
-              San José
-            </label>
-          </div>
-          <div>
-            <label>
-              <input
-                type="radio"
-                name="provinciaEmpresa"
-                value="Limón"
-                onChange={(e) => setProvinciaEmpresa(e.target.value)}
-                required
-              />
-              Limón
-            </label>
-          </div>
-          <div>
-            <label>
-              <input
-                type="radio"
-                name="provinciaEmpresa"
-                value="Puntarenas"
-                onChange={(e) => setProvinciaEmpresa(e.target.value)}
-                required
-              />
-              Puntarenas
-            </label>
-          </div>
-          <div>
-            <label>
-              <input
-                type="radio"
-                name="provinciaEmpresa"
-                value="Guanacaste"
-                onChange={(e) => setProvinciaEmpresa(e.target.value)}
-                required
-              />
-              Guanacaste
-            </label>
+            {/* Distrito */}
+            <label>11. Ubicación de la empresa (Distrito): *</label>
+            <Select
+              options={obtenerDistritos(provinciaEmpresa, cantonEmpresa)}
+              value={distritoEmpresa}
+              onChange={handleDistrito}
+              isDisabled={!cantonEmpresa}
+              placeholder="Seleccione un distrito"
+              className="mt-2"
+              required
+            />
           </div>
         </div>
 
@@ -972,18 +794,22 @@ const opcionesCausasPerdida = [
                 options={tiposProyectos}
                 placeholder="Seleccione un tipo de proyecto"
                 className="mt-2"
+                required
                 />
             </label>
           </div>
+        </div>
+        <div className={styles.formGroup}>
           <div>
             <label>
-              25. Categoría
+              25. Categoría: *
               <Select
                 value={selectedCategoria}
                 onChange={e => setSelectedCategoria(e)}
                 options={categorias}
                 placeholder="Seleccione una categoría"
                 className="mt-2"
+                required
               />
             </label>
           </div>

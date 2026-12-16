@@ -1,0 +1,680 @@
+{
+    "San José": {
+        "San José": [
+            "Carmen",
+            "Merced",
+            "Mata Redonda",
+            "Hospital",
+            "Catedral",
+            "Zapote",
+            "San Francisco de Dos Ríos",
+            "Uruca",
+            "Pavas",
+            "Hatillo",
+            "San Sebastián"
+        ],
+        "Escazú": [
+            "Escazú",
+            "San Antonio",
+            "San Rafael"
+        ],
+        "Santa Ana": [
+            "Salitral",
+            "Pozos",
+            "Santa Ana",
+            "Uruca",
+            "Piedades",
+            "Brasil"
+        ],
+        "Desamparados": [
+            "Desamparados",
+            "San Miguel",
+            "Rosario",
+            "San Juan De Dios",
+            "San Rafael Arriba",
+            "San Antonio",
+            "Frailes",
+            "Patarrá",
+            "Los Guido",
+            "San Cristóbal",
+            "Damas",
+            "San Rafael Abajo",
+            "Gravilias"
+        ],
+        "Alajuelita": [
+            "Concepción",
+            "Alajuelita",
+            "San Josecito",
+            "San Antonio",
+            "San Felipe"
+        ],
+        "Aserrí": [
+            "Salitrillos",
+            "Aserrí",
+            "Tarbaca",
+            "Vuelta De Jorco",
+            "San Gabriel",
+            "Legua",
+            "Monterrey"
+        ],
+        "Puriscal": [
+            "Santiago",
+            "San Rafael",
+            "Mercedes Sur",
+            "Barbacoas",
+            "Grifo Alto",
+            "Candelarita",
+            "Desamparaditos",
+            "San Antonio",
+            "Chires"
+        ],
+        "Tarrazú": [
+            "San Marcos",
+            "San Lorenzo",
+            "San Carlos"
+        ],
+        "León Cortés Castro": [
+            "San Pablo",
+            "San Andrés",
+            "Santa Cruz",
+            "Llano Bonito",
+            "San Isidro",
+            "San Antonio"
+        ],
+        "Dota": [
+            "Santa María",
+            "Jardín",
+            "Copey"
+        ],
+        "Acosta": [
+            "Cangrejal",
+            "San Ignacio",
+            "Guaitil",
+            "Palmichal",
+            "Sabanillas"
+        ],
+        "Mora": [
+            "Colón",
+            "Quitirrisí",
+            "Jaris",
+            "Guayabo",
+            "Tabarcia",
+            "Piedras Negras",
+            "Picagres"
+        ],
+        "Goicoechea": [
+            "Guadalupe",
+            "San Francisco",
+            "Calle Blancos",
+            "Mata de Plátano",
+            "Ipís",
+            "Purral",
+            "Rancho Redondo"
+        ],
+        "Vázquez de Coronado": [
+            "San Isidro",
+            "San Rafael",
+            "Dulce Nombre de Jesús",
+            "Patalillo",
+            "Cascajal"
+        ],
+        "Moravia": [
+            "La Trinidad",
+            "San Vicente",
+            "San Jerónimo"
+        ],
+        "Tibás": [
+            "San Juan",
+            "Cinco Esquinas",
+            "Anselmo Llorente",
+            "León Xiii",
+            "Colima"
+        ],
+        "Montes de Oca": [
+            "San Pedro",
+            "Sabanilla",
+            "Mercedes",
+            "San Rafael"
+        ],
+        "Turrubares": [
+            "San Pablo",
+            "San Pedro",
+            "San Juan de Mata",
+            "San Luis",
+            "Carara"
+        ],
+        "Curridabat": [
+            "Curridabat",
+            "Sánchez",
+            "Granadilla",
+            "Tirrases"
+        ],
+        "Pérez Zeledón": [
+            "San Isidro de El General",
+            "El General",
+            "Daniel Flores",
+            "Rivas",
+            "San Pedro",
+            "Platanares",
+            "La Amistad",
+            "Pejibaye",
+            "Cajón",
+            "Barú",
+            "Río Nuevo",
+            "Páramo"
+        ]
+    },
+    "Cartago": {
+        "Cartago": [
+            "Quebradilla",
+            "Oriental",
+            "Occidental",
+            "Carmen",
+            "San Nicolás",
+            "Aguacaliente o San Francisco",
+            "Guadalupe o Arenilla",
+            "Corralillo",
+            "Tierra Blanca",
+            "Dulce Nombre",
+            "Llano Grande"
+        ],
+        "La Unión": [
+            "San Ramón",
+            "Concepción",
+            "San Juan",
+            "Tres Ríos",
+            "Dulce Nombre",
+            "San Diego",
+            "San Rafael",
+            "Río Azul"
+        ],
+        "Oreamuno": [
+            "Potrero Cerrado",
+            "Santa Rosa",
+            "San Rafael",
+            "Cot",
+            "Cipreses"
+        ],
+        "Paraíso": [
+            "Paraíso",
+            "Birrisito",
+            "Santiago",
+            "Orosi",
+            "Cachí",
+            "Llanos de Santa Lucía"
+        ],
+        "Alvarado": [
+            "Cervantes",
+            "Pacayas",
+            "Capellades"
+        ],
+        "Jiménez": [
+            "Juan Viñas",
+            "La Victoria",
+            "Tucurrique",
+            "Pejibaye"
+        ],
+        "Turrialba": [
+            "Turrialba",
+            "La Suiza",
+            "Pavones",
+            "Peralta",
+            "Santa Teresita",
+            "Santa Cruz",
+            "Tuis",
+            "Tayutic",
+            "Chirripó",
+            "Santa Rosa",
+            "Tres Equis",
+            "La Isabel"
+        ],
+        "El Guarco": [
+            "El Tejar",
+            "San Isidro",
+            "Tobosi",
+            "Patio de Agua"
+        ]
+    },
+    "Puntarenas": {
+        "Parrita": [
+            "Parrita"
+        ],
+        "Esparza": [
+            "San Rafael",
+            "Espíritu Santo",
+            "Caldera",
+            "San Juan Grande",
+            "Macacona",
+            "San Jerónimo"
+        ],
+        "Monteverde": [
+            "Monteverde"
+        ],
+        "Puntarenas": [
+            "Puntarenas",
+            "Pitahaya",
+            "Chomes",
+            "Lepanto",
+            "Paquera",
+            "Manzanillo",
+            "Guacimal",
+            "Barranca",
+            "El Roble",
+            "Cóbano",
+            "Chacarita",
+            "Chira",
+            "Acapulco",
+            "Arancibia"
+        ],
+        "Buenos Aires": [
+            "Buenos Aires",
+            "Volcán",
+            "Potrero Grande",
+            "Boruca",
+            "Pilas",
+            "Colinas",
+            "Chánguena",
+            "Biolley",
+            "Brunka"
+        ],
+        "Montes de Oro": [
+            "Miramar",
+            "San Isidro",
+            "La Unión"
+        ],
+        "Osa": [
+            "Puerto Cortés",
+            "Palmar",
+            "Sierpe",
+            "Bahía Drake",
+            "Bahía Ballena",
+            "Piedras Blancas"
+        ],
+        "Quepos": [
+            "Quepos",
+            "Naranjito",
+            "Savegre"
+        ],
+        "Golfito": [
+            "Golfito",
+            "Guaycará",
+            "Pavón"
+        ],
+        "Puerto Jiménez": [
+            "Puerto Jiménez"
+        ],
+        "Coto Brus": [
+            "San Vito",
+            "Gutiérrez Braun",
+            "Sabalito",
+            "Aguabuena",
+            "Limoncito",
+            "Pittier"
+        ],
+        "Corredores": [
+            "Corredor",
+            "La Cuesta",
+            "Canoas",
+            "Laurel"
+        ],
+        "Garabito": [
+            "Jacó",
+            "Tárcoles",
+            "Lagunillas"
+        ]
+    },
+    "Heredia": {
+        "Santo Domingo": [
+            "Paracito",
+            "Santo Domingo",
+            "San Vicente",
+            "San Miguel",
+            "Santo Tomás",
+            "Santa Rosa",
+            "Tures",
+            "Pará"
+        ],
+        "Santa Bárbara": [
+            "San Pedro",
+            "Santo Domingo",
+            "Santa Bárbara",
+            "San Juan",
+            "Jesús",
+            "Purabá"
+        ],
+        "Sarapiquí": [
+            "Cureña",
+            "Puerto Viejo",
+            "Las Horquetas",
+            "La Virgen",
+            "Llanuras del Gaspar"
+        ],
+        "Heredia": [
+            "Heredia",
+            "San Francisco",
+            "Mercedes",
+            "Ulloa",
+            "Vara Blanca"
+        ],
+        "San Pablo": [
+            "San Pablo",
+            "Rincón Sabanilla"
+        ],
+        "San Rafael": [
+            "Santiago",
+            "Ángeles",
+            "San Rafael",
+            "San Josecito",
+            "Concepción"
+        ],
+        "Flores": [
+            "San Joaquín",
+            "Barrantes",
+            "Llorente"
+        ],
+        "Barva": [
+            "Barva",
+            "San Roque",
+            "San Pedro",
+            "Puente Salas",
+            "San Pablo",
+            "Santa Lucía",
+            "San José de La Montaña"
+        ],
+        "San Isidro": [
+            "San Isidro",
+            "San José",
+            "Concepción",
+            "San Francisco"
+        ],
+        "Belén": [
+            "San Antonio",
+            "La Ribera",
+            "La Asunción"
+        ]
+    },
+    "Alajuela": {
+        "Alajuela": [
+            "Alajuela",
+            "San Antonio",
+            "Río Segundo",
+            "San José",
+            "Carrizal",
+            "Guácima",
+            "San Isidro",
+            "Sabanilla",
+            "San Rafael",
+            "Desamparados",
+            "Turrúcares",
+            "Tambor",
+            "Garita",
+            "Sarapiquí"
+        ],
+        "San Ramón": [
+            "San Ramón",
+            "Santiago",
+            "San Juan",
+            "Piedades Norte",
+            "Alfaro",
+            "Piedades Sur",
+            "San Rafael",
+            "San Isidro",
+            "Ángeles",
+            "San Lorenzo",
+            "Volio",
+            "Concepción",
+            "Zapotal",
+            "Peñas Blancas"
+        ],
+        "San Mateo": [
+            "San Mateo",
+            "Desmonte",
+            "Jesús María",
+            "Labrador"
+        ],
+        "Palmares": [
+            "Buenos Aires",
+            "Palmares",
+            "Zaragoza",
+            "Santiago",
+            "Candelaria",
+            "Esquipulas",
+            "La Granja"
+        ],
+        "Grecia": [
+            "Grecia",
+            "Puente de Piedra",
+            "San Isidro",
+            "San José",
+            "Tacares",
+            "San Roque",
+            "Bolívar"
+        ],
+        "Río Cuarto": [
+            "Río Cuarto",
+            "Santa Isabel",
+            "Santa Rita"
+        ],
+        "Atenas": [
+            "Atenas",
+            "Concepción",
+            "Jesús",
+            "Mercedes",
+            "San Isidro",
+            "San José",
+            "Santa Eulalia",
+            "Escobal"
+        ],
+        "Naranjo": [
+            "Naranjo",
+            "San Juan",
+            "San Miguel",
+            "San José",
+            "Cirrí Sur",
+            "San Jerónimo",
+            "El Rosario",
+            "Palmitos"
+        ],
+        "Poás": [
+            "San Pedro",
+            "San Juan",
+            "San Rafael",
+            "Carrillos",
+            "Sabana Redonda"
+        ],
+        "Orotina": [
+            "Orotina",
+            "El Mastate",
+            "Hacienda Vieja",
+            "Coyolar",
+            "La Ceiba"
+        ],
+        "San Carlos": [
+            "Quesada",
+            "Florencia",
+            "Buenavista",
+            "Aguas Zarcas",
+            "Venecia",
+            "Pital",
+            "La Fortuna",
+            "La Tigra",
+            "La Palmera",
+            "Venado",
+            "Cutris",
+            "Monterrey",
+            "Pocosol"
+        ],
+        "Zarcero": [
+            "Zapote",
+            "Zarcero",
+            "Palmira",
+            "Laguna",
+            "Tapesco",
+            "Guadalupe",
+            "Brisas"
+        ],
+        "Sarchí": [
+            "Sarchí Norte",
+            "Sarchí Sur",
+            "San Pedro",
+            "Toro Amarillo",
+            "Rodríguez"
+        ],
+        "Upala": [
+            "Upala",
+            "Canalete",
+            "Bijagua",
+            "Delicias",
+            "Aguas Claras",
+            "San José o Pizote",
+            "Dos Ríos",
+            "Yolillal"
+        ],
+        "Guatuso": [
+            "Katira",
+            "San Rafael",
+            "Buenavista",
+            "Cote"
+        ],
+        "Los Chiles": [
+            "Los Chiles",
+            "Caño Negro",
+            "El Amparo",
+            "San Jorge"
+        ]
+    },
+    "Guanacaste": {
+        "Tilarán": [
+            "Arenal",
+            "Santa Rosa",
+            "Tierras Morenas",
+            "Líbano",
+            "Tilarán",
+            "Quebrada Grande",
+            "Cabeceras",
+            "Tronadora"
+        ],
+        "Liberia": [
+            "Liberia",
+            "Cañas Dulces",
+            "Mayorga",
+            "Nacascolo",
+            "Curubandé"
+        ],
+        "Carrillo": [
+            "Sardinal",
+            "Belén",
+            "Filadelfia",
+            "Palmira"
+        ],
+        "Nicoya": [
+            "Nicoya",
+            "San Antonio",
+            "Belén de Nosarita",
+            "Mansión",
+            "Quebrada Honda",
+            "Sámara",
+            "Nosara"
+        ],
+        "Santa Cruz": [
+            "Diriá",
+            "Santa Cruz",
+            "Veintisiete de Abril",
+            "Bolsón",
+            "Cuajiniquil",
+            "Tamarindo",
+            "Tempate",
+            "Cartagena",
+            "Cabo Velas"
+        ],
+        "Hojancha": [
+            "Huacas",
+            "Hojancha",
+            "Matambú",
+            "Monte Romo",
+            "Puerto Carrillo"
+        ],
+        "Bagaces": [
+            "Bagaces",
+            "Mogote",
+            "La Fortuna",
+            "Río Naranjo"
+        ],
+        "Cañas": [
+            "Cañas",
+            "Palmira",
+            "San Miguel",
+            "Porozal",
+            "Bebedero"
+        ],
+        "Abangares": [
+            "Las Juntas",
+            "Sierra",
+            "San Juan",
+            "Colorado"
+        ],
+        "Nandayure": [
+            "Carmona",
+            "Porvenir",
+            "Santa Rita",
+            "Zapotal",
+            "San Pablo",
+            "Bejuco"
+        ],
+        "La Cruz": [
+            "La Cruz",
+            "Santa Cecilia",
+            "La Garita",
+            "Santa Elena"
+        ]
+    },
+    "Limón": {
+        "Pococí": [
+            "Rita",
+            "Guápiles",
+            "La Colonia",
+            "Jiménez",
+            "Roxana",
+            "Cariari",
+            "Colorado"
+        ],
+        "Limón": [
+            "Limón",
+            "Río Blanco",
+            "Valle La Estrella",
+            "Matama"
+        ],
+        "Guácimo": [
+            "Duacarí",
+            "Guácimo",
+            "Mercedes",
+            "Pocora",
+            "Río Jiménez"
+        ],
+        "Siquirres": [
+            "Siquirres",
+            "Reventazón",
+            "Pacuarito",
+            "Florida",
+            "Germania",
+            "El Cairo",
+            "La Alegría"
+        ],
+        "Talamanca": [
+            "Bratsi",
+            "Sixaola",
+            "Cahuita",
+            "Telire"
+        ],
+        "Matina": [
+            "Matina",
+            "Batán",
+            "Carrandi"
+        ]
+    },
+    "Internacional": {
+        "Internacional": [
+            "Internacional"
+        ]
+    }
+}
