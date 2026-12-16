@@ -127,6 +127,192 @@ export async function validarFormulario(estudiante_id, nombreEmpresa, actividadE
     return true;
 }
 
+//--------------------------------------- VALIDACIÓN FINAL Y ESCRITURA
+async function consultarContactos(nombreContact){
+    const { data, error } = await supabase
+        .from('ContactoEmpresa')
+        .select('id, nombre')
+        .eq('nombre', nombreContact);
+    if (error) throw error;
+    return data.length === 0 ? "empty" : data[0].id;
+}
+
+async function insertarContacto(nombreContact, dept, mail, phone, empresaID){
+    const { data, error } = await supabase
+        .from('ContactoEmpresa')
+        .insert({
+            empresa_id: empresaID,
+            nombre: nombreContact,
+            departamento: dept,
+            correo: mail,
+            telefono: phone
+        })
+        .select('id');
+    if (error) throw error;
+    const id = data?.[0]?.id;
+    if (!id) throw new Error('No se pudo obtener el id del contacto insertado.');
+    return id;
+}
+
+async function insertarAnteContact(anteproyecto, contacto, rrhh){
+    const { error } = await supabase
+        .from('AnteproyectoContacto')
+        .insert({
+            anteproyecto_id: anteproyecto,
+            contacto_id: contacto,
+            rrhh_id: rrhh
+        });
+    if (error) throw error;
+}
+
+function prepararHistorial(estudianteId, haPerdido, historialReprobacion){
+    if (!haPerdido || !historialReprobacion?.length) return [];
+    const semestreMap = { '1': 'I', '2': 'II', I: 'I', II: 'II' };
+    const historial = historialReprobacion.map(entry => ({
+        estudiante_id: estudianteId,
+        causa: entry.causa?.value,
+        semestre: semestreMap[entry.semestre?.value],
+        anio: parseInt(entry.anio, 10),
+        detalle: 'Añadido durante creación de anteproyecto'
+    }));
+    if (historial.some(h => !h.causa || !h.semestre || !h.anio || Number.isNaN(h.anio))) {
+        throw new Error('Hay datos inválidos en el historial de reprobación.');
+    }
+    return historial;
+}
+
+async function revertirCambios(creados){
+    try {
+        if (creados.anteproyecto) {
+            await supabase.from('AnteproyectoContacto').delete().eq('anteproyecto_id', creados.anteproyecto);
+            await supabase.from('Anteproyecto').delete().eq('id', creados.anteproyecto);
+        }
+        if (creados.historialIds.length) {
+            await supabase.from('HistorialReprobacion').delete().in('id', creados.historialIds);
+        }
+        for (const id of creados.contactos) {
+            await supabase.from('ContactoEmpresa').delete().eq('id', id);
+        }
+        if (creados.empresa) {
+            await supabase.from('Empresa').delete().eq('id', creados.empresa);
+        }
+    } catch (err) {
+        console.error('[guardarAnteproyecto] No se pudo revertir por completo:', err);
+    }
+}
+
+/**
+ * Termina las validaciones que dependen de la BD (solo lecturas) y recién
+ * después ejecuta todas las inserciones y actualizaciones, con reversión
+ * de lo creado si alguna falla.
+ */
+export async function guardarAnteproyecto(datos){
+    const {
+        estudianteId, nombreEmpresa, tipoEmpresa, provinciaEmpresa, cantonEmpresa, distritoEmpresa,
+        actividadEmpresa, activity, nombreAsesor, puestoAsesor, telefonoContacto, correoContacto,
+        nombreHR, telefonoHR, correoHR, contexto, justificacion, sintomas, impacto,
+        nombreDepartamento, situacionLaboral, selectedTipoProyecto, selectedCategoria,
+        anioPropuesto, semestrePropuesto, haPerdido, historialReprobacion
+    } = datos;
+
+    if (!estudianteId) throw new Error('No hay un estudiante asociado a la sesión.');
+
+    // 1) Validaciones restantes: solo consultas, sin escribir en la BD.
+    const empresaExistente = await consultarEmpresas(nombreEmpresa);
+    const contactoExistente = await consultarContactos(nombreAsesor);
+    const rrhhExistente = await consultarContactos(nombreHR);
+    const historialData = prepararHistorial(estudianteId, haPerdido, historialReprobacion);
+
+    const creados = { empresa: null, contactos: [], anteproyecto: null, historialIds: [] };
+
+    // 2) Escrituras: recién después de que todo lo anterior pasó.
+    try {
+        let empresaId = empresaExistente;
+        if (empresaId === "empty" || !empresaId) {
+            const insertada = await insertarEmpresa(
+                nombreEmpresa, tipoEmpresa, provinciaEmpresa, cantonEmpresa,
+                distritoEmpresa, actividadEmpresa, activity
+            );
+            if (insertada !== true) throw new Error('No se pudo insertar la empresa.');
+            empresaId = await consultarEmpresas(nombreEmpresa);
+            if (empresaId === "empty" || !empresaId) {
+                throw new Error('No se pudo resolver la empresa para el anteproyecto.');
+            }
+            creados.empresa = empresaId;
+        }
+
+        let contactoId = contactoExistente;
+        if (contactoId === "empty" || !contactoId) {
+            contactoId = await insertarContacto(nombreAsesor, puestoAsesor, correoContacto, telefonoContacto, empresaId);
+            creados.contactos.push(contactoId);
+        }
+
+        let rrhhId = rrhhExistente;
+        if (rrhhId === "empty" || !rrhhId) {
+            rrhhId = await insertarContacto(nombreHR, 'Recursos Humanos', correoHR, telefonoHR, empresaId);
+            creados.contactos.push(rrhhId);
+        }
+
+        if (contactoId === "empty" || !contactoId || rrhhId === "empty" || !rrhhId) {
+            throw new Error('No se pudieron resolver los contactos del anteproyecto.');
+        }
+
+        const { data, error } = await supabase
+            .from('Anteproyecto')
+            .insert({
+                estudiante_id: estudianteId,
+                empresa_id: empresaId,
+                actividad: activity,
+                contexto: contexto,
+                justificacion: justificacion,
+                sintomas: sintomas,
+                impacto: impacto,
+                tipo: selectedTipoProyecto.value,
+                departamento: nombreDepartamento,
+                estado: 'Pendiente',
+                categoria_id: selectedCategoria.value,
+                semestre: semestrePropuesto.value,
+                año: anioPropuesto.value
+            })
+            .select('id');
+        if (error) throw error;
+        const anteproyectoId = data?.[0]?.id;
+        if (!anteproyectoId) {
+            throw new Error('El anteproyecto se guardó pero no se pudo obtener su id.');
+        }
+        creados.anteproyecto = anteproyectoId;
+
+        await insertarAnteContact(anteproyectoId, contactoId, rrhhId);
+
+        let advertenciaHistorial = null;
+        if (historialData.length) {
+            const { data: historialInsertado, error: historialError } = await supabase
+                .from('HistorialReprobacion')
+                .insert(historialData)
+                .select('id');
+            if (historialError) {
+                advertenciaHistorial = 'El anteproyecto se guardó, pero hubo un error guardando el historial de reprobación.';
+            } else {
+                creados.historialIds = (historialInsertado || []).map(h => h.id);
+            }
+        }
+
+        // La actualización del estudiante va al final: si falla algo antes, no queda escritura a medias.
+        const { error: updateEstudianteError } = await supabase
+            .from('Estudiante')
+            .update({ situacion_laboral: situacionLaboral.value })
+            .eq('estudiante_id', estudianteId);
+        if (updateEstudianteError) {
+            throw new Error(`Error actualizando datos del estudiante: ${updateEstudianteError.message}`);
+        }
+
+        return { anteproyectoId, advertenciaHistorial };
+    } catch (err) {
+        await revertirCambios(creados);
+        throw err;
+    }
+}
+
 //--------------------------------------- CONSULTAS
 async function existenAnteproyectos(estudiante_id, semestrePropuesto, anioPropuesto){
     const { data, error } = await supabase

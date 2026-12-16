@@ -3,11 +3,10 @@ import Select from 'react-select';
 import { fetchCategorias } from '../../controller/Categoria';
 import { fetchTiposProyectos } from '../../controller/TipoProyecto';
 import { actividades, provincias, obtenerCantones,
-         obtenerDistritos, validarFormulario, consultarEmpresas, insertarEmpresa } from '../../controller/FormularioEstudianteController.js';
+         obtenerDistritos, validarFormulario, guardarAnteproyecto } from '../../controller/FormularioEstudianteController.js';
 import { useNavigate } from 'react-router-dom';
 import styles from '../styles/FormularioEstudiante.module.css';
 import { AiOutlineInfoCircle } from 'react-icons/ai';
-import supabase from '../../model/supabase';
 import Footer from '../components/Footer';
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -133,67 +132,6 @@ const opcionesCausasPerdida = [
     setTelefono(user.telefono);
   }
 
-  async function insertarContacto(nombreContact, dept, mail, phone, empresaID){
-    try{
-      const { data, error } = await supabase
-        .from('ContactoEmpresa')
-        .insert({
-          empresa_id: empresaID,      // fk
-          nombre: nombreContact,
-          departamento: dept,
-          correo: mail,
-          telefono: phone
-        })
-        .select();
-        if (error){
-          throw error;
-        }
-    } catch(err){
-      console.error('Error con los datos de contacto', err);
-      toast.error('Error al agregar los datos del contacto');
-    }
-  }
-
-  async function insertarAnteContact(anteproyecto, contacto, rrhh){
-    try{
-      const { data, error } = await supabase
-        .from('AnteproyectoContacto')
-        .insert({
-          anteproyecto_id: anteproyecto,      // fk
-          contacto_id: contacto,
-          rrhh_id: rrhh
-        });
-        if (error){
-          throw error;
-        }
-    } catch(err){
-      console.error('Error con datos de anteproyecto', err);
-      toast.error('Error al agregar los datos del anteproyecto');
-      throw err;
-    }
-  }
-
-  async function consultarContactos(nombreContact){
-    try{
-      const { data, error } = await supabase
-        .from('ContactoEmpresa')
-        .select(`
-          id,
-          nombre
-        `)
-        .eq('nombre', nombreContact)
-      if(data.length === 0){
-        return "empty";
-      }
-      else{
-        return data[0].id;
-      }
-    } catch(err){
-      console.error('Error al buscar contacto', err);
-      toast.error('Error al buscar el contacto');
-    }
-  }
-
   async function handleModal (e) {
     e.preventDefault();
     modalConf.open();
@@ -203,10 +141,10 @@ const opcionesCausasPerdida = [
     if (sending) return;
     setSending(true)
     try {
-      if (!est?.estudiante_id) {
+      if (!estudianteId) {
         throw new Error('No hay un estudiante asociado a la sesión.');
       }
-      const result = await validarFormulario(est.estudiante_id, nombreEmpresa, actividadEmpresa, activity, provinciaEmpresa,
+      const result = await validarFormulario(estudianteId, nombreEmpresa, actividadEmpresa, activity, provinciaEmpresa,
                                 cantonEmpresa, distritoEmpresa, nombreAsesor, puestoAsesor, telefonoContacto,
                                 correoContacto, nombreHR, telefonoHR, correoHR, contexto, justificacion, sintomas,
                                 impacto, nombreDepartamento, situacionLaboral, selectedTipoProyecto, selectedCategoria,
@@ -216,99 +154,38 @@ const opcionesCausasPerdida = [
         toast.info(result);
         return;
       }
-      const empresaCount = await consultarEmpresas(nombreEmpresa);
-      const contactoCount = await consultarContactos(nombreAsesor);
-      const rhCount = await consultarContactos(nombreHR);
-
-      //--- Actualizar la situación laboral del estudiante con lo que colocó el porque esta esto aquí es una buena pregunta.
-      const { error: updateEstudianteError } = await supabase
-        .from('Estudiante')
-        .update({ 
-          situacion_laboral: situacionLaboral.value 
-        })
-        .eq('estudiante_id', estudianteId);
-      if (updateEstudianteError) {
-        throw new Error(`Error actualizando datos del estudiante: ${updateEstudianteError.message}`);
+      const { advertenciaHistorial } = await guardarAnteproyecto({
+        estudianteId,
+        nombreEmpresa,
+        tipoEmpresa,
+        provinciaEmpresa,
+        cantonEmpresa,
+        distritoEmpresa,
+        actividadEmpresa,
+        activity,
+        nombreAsesor,
+        puestoAsesor,
+        telefonoContacto,
+        correoContacto,
+        nombreHR,
+        telefonoHR,
+        correoHR,
+        contexto,
+        justificacion,
+        sintomas,
+        impacto,
+        nombreDepartamento,
+        situacionLaboral,
+        selectedTipoProyecto,
+        selectedCategoria,
+        anioPropuesto,
+        semestrePropuesto,
+        haPerdido,
+        historialReprobacion
+      });
+      if (advertenciaHistorial) {
+        toast.error(advertenciaHistorial);
       }
-      //---
-
-      if(empresaCount === "empty"){
-        const empresaInsertada = await insertarEmpresa(nombreEmpresa, tipoEmpresa, provinciaEmpresa, cantonEmpresa, distritoEmpresa, actividadEmpresa, activity);
-        if (empresaInsertada !== true) {
-          throw new Error('No se pudo insertar la empresa.');
-        }
-      }
-      const empresID = await consultarEmpresas(nombreEmpresa);
-      if (empresID === "empty" || !empresID) {
-        throw new Error('No se pudo resolver la empresa para el anteproyecto.');
-      }
-      if(contactoCount === "empty"){
-        await insertarContacto(nombreAsesor, puestoAsesor, correoContacto, telefonoContacto, empresID);
-      }
-      const contactID = await consultarContactos(nombreAsesor);
-      if(rhCount === "empty"){
-        await insertarContacto(nombreHR, 'Recursos Humanos', correoHR, telefonoHR, empresID);
-      }
-      const rrhhID = await consultarContactos(nombreHR);
-      if (contactID === "empty" || !contactID || rrhhID === "empty" || !rrhhID) {
-        throw new Error('No se pudieron resolver los contactos del anteproyecto.');
-      }
-      // Insertar en la tabla "Anteproyecto"
-      const { data, error } = await supabase
-        .from('Anteproyecto')
-        .insert({
-          estudiante_id: estudianteId,      // fk
-          empresa_id: empresID,
-          actividad: activity,
-          contexto: contexto,
-          justificacion: justificacion,
-          sintomas: sintomas,
-          impacto: impacto,
-          tipo: selectedTipoProyecto.value,
-          departamento: nombreDepartamento,
-          estado: 'Pendiente',
-          categoria_id: selectedCategoria.value,
-          semestre: semestrePropuesto.value,
-          año: anioPropuesto.value,
-        })
-        .select();
-      
-
-      if (error){
-        throw error;
-      }
-      else{
-        const anteproyectoId = data?.[0]?.id;
-        if (!anteproyectoId) {
-          throw new Error('El anteproyecto se guardó pero no se pudo obtener su id.');
-        }
-        await insertarAnteContact(anteproyectoId, contactID, rrhhID);
-      }
-
-      if (haPerdido && historialReprobacion.length > 0) {
-        
-        // Mapeamos el array de estado a lo que la BD espera
-        const semestreHistorial = { '1': 'I', '2': 'II', I: 'I', II: 'II' };
-        const historialData = historialReprobacion.map(entry => ({
-          estudiante_id: estudianteId,
-          causa: entry.causa.value,
-          semestre: semestreHistorial[entry.semestre.value],
-          anio: parseInt(entry.anio, 10),
-          detalle: `Añadido durante creación de anteproyecto`
-        }));
-
-        const { error: historialError } = await supabase
-          .from('HistorialReprobacion')
-          .insert(historialData);
-
-        if (historialError) {
-          // No lanzamos error para no revertir el anteproyecto, 
-          // pero sí notificamos
-          console.error("Error insertando historial:", historialError);
-          toast.error(`El anteproyecto se guardó, pero hubo un error guardando el historial de reprobación`);
-        }
-      }
-
       toast.success('Anteproyecto guardado exitosamente');
       modalConf.close();
       navigate('/anteproyectosEstudiante');
